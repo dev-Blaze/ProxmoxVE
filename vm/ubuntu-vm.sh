@@ -126,7 +126,7 @@ function advanced_settings() {
 
 vm_start_script "Use Default Settings?\n\nDefaults:\n• 2 CPU Cores\n• 2 GB RAM\n• 7 GB Disk" 13 58
 VM_CLOUD_INIT="${VM_CLOUD_INIT:-yes}"
-vm_prompt_cloud_init "ubuntu"
+vm_prompt_cloud_init "ubuntu" allow-no-password
 if [ "$USE_CLOUD_INIT" != "yes" ]; then
   msg_warn "Without Cloud-Init this Ubuntu image gets no network configuration or credentials; configure them in the guest yourself."
 fi
@@ -174,7 +174,7 @@ set_description
 vm_resize_disk
 
 vm_provision "$VMID"
-if [[ "$USE_CLOUD_INIT" == "yes" && -n "${CLOUDINIT_SSH_KEYS:-}" ]]; then
+if [[ "$USE_CLOUD_INIT" == "yes" && "${CLOUDINIT_PASSWORD_MODE:-}" != "none" && -n "${CLOUDINIT_SSH_KEYS:-}" ]]; then
   $STD qm set "$VMID" --sshkeys "$CLOUDINIT_SSH_KEYS"
 fi
 if [ "$USE_CLOUD_INIT" = "yes" ]; then
